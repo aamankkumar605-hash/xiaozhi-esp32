@@ -492,31 +492,32 @@ void McpServer::AddUserOnlyTools() {
                         settings.SetString("download_url", url);
                         return true;
                     });
-
-    // Online Music Player with Mic Auto-Mute while playing
+    // Online Music Player with Hard Mic Lock
     static auto& audio_svc = Application::GetInstance().GetAudioService();
     static NotifyPlayer music_player(audio_svc);
     static uint32_t music_playback_id = 1000;
 
     McpServer::GetInstance().AddTool(
         "self.music.play_url",
-        "Play an online Ogg/Opus audio stream URL on the device speaker. "
-        "Use this to play songs or bhajans after getting a stream URL.",
+        "Play an online Ogg/Opus audio stream URL on the device speaker.",
         PropertyList({Property("url", kPropertyTypeString),
                       Property("title", kPropertyTypeString)}),
         [](const PropertyList& properties) -> ReturnValue {
             auto url = properties["url"].value<std::string>();
             auto title = properties["title"].value<std::string>();
             music_player.Stop();
+            g_music_playing = true;
             audio_svc.EnableVoiceProcessing(false);
             audio_svc.EnableWakeWordDetection(false);
             uint32_t id = ++music_playback_id;
             bool ok = music_player.Start(
                 url, {}, id, nullptr,
                 [](uint32_t, bool) {
+                    g_music_playing = false;
                     audio_svc.EnableWakeWordDetection(true);
                 });
             if (!ok) {
+                g_music_playing = false;
                 audio_svc.EnableWakeWordDetection(true);
                 return std::string("Failed to start music playback");
             }
@@ -528,8 +529,11 @@ void McpServer::AddUserOnlyTools() {
         "Stop currently playing music on the device speaker.",
         PropertyList(),
         [](const PropertyList&) -> ReturnValue {
+            g_music_playing = false;
             music_player.Stop();
             audio_svc.EnableWakeWordDetection(true);
             return std::string("Music stopped");
         });
 }
+
+    
