@@ -542,11 +542,9 @@ void McpServer::AddUserOnlyTools() {
                         Settings settings("assets", true);
                         settings.SetString("download_url", url);
                         return true;
-                            // Online Music Player (Ogg/Opus HTTP stream via built-in NotifyPlayer)
-    static NotifyPlayer music_player(Application::GetInstance().GetAudioService());
-    static uint32_t music_playback_id = 1000;
+                    });
 
-        // Online Music Player (Ogg/Opus HTTP stream via built-in NotifyPlayer)
+    // Online Music Player (Ogg/Opus HTTP stream via built-in NotifyPlayer)
     static NotifyPlayer music_player(Application::GetInstance().GetAudioService());
     static uint32_t music_playback_id = 1000;
 
@@ -576,3 +574,4 @@ void McpServer::AddUserOnlyTools() {
             music_player.Stop();
             return std::string("Music stopped");
         });
+}
