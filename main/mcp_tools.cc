@@ -475,7 +475,24 @@ void McpServer::AddUserOnlyTools() {
                     return std::unexpected("Unexpected status code: " +
                                            std::to_string(*upload_status));
                 }
-                std::string result = http->
+                    std::string result = http->ReadAll();
+    http->Close();
+    return result;
+});
+#endif  // CONFIG_LV_USE_SNAPSHOT
+    }
+#endif  // HAVE_LVGL
+
+    // Assets download url
+    AddUserOnlyTool("self.assets.set_download_url", "Set the download url for the assets",
+                    PropertyList({Property("url", kPropertyTypeString)}),
+                    [](const PropertyList& properties) -> ReturnValue {
+                        auto url = properties["url"].value<std::string>();
+                        Settings settings("assets", true);
+                        settings.SetString("download_url", url);
+                        return true;
+                    });
+
     // Online Music Player with Mic Auto-Mute while playing
     static auto& audio_svc = Application::GetInstance().GetAudioService();
     static NotifyPlayer music_player(audio_svc);
@@ -491,14 +508,12 @@ void McpServer::AddUserOnlyTools() {
             auto url = properties["url"].value<std::string>();
             auto title = properties["title"].value<std::string>();
             music_player.Stop();
-            // गाना शुरू होते ही माइक और वेक-वर्ड पूरी तरह बंद कर दें
             audio_svc.EnableVoiceProcessing(false);
             audio_svc.EnableWakeWordDetection(false);
             uint32_t id = ++music_playback_id;
             bool ok = music_player.Start(
                 url, {}, id, nullptr,
                 [](uint32_t, bool) {
-                    // गाना पूरा खत्म होने पर माइक वापस चालू करें
                     audio_svc.EnableWakeWordDetection(true);
                 });
             if (!ok) {
