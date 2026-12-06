@@ -242,11 +242,12 @@ void Application::Run() {
             if (pending_listening_start_ && GetDeviceState() == kDeviceStateListening &&
                 audio_service_.IsPlaybackIdle()) {
                 pending_listening_start_ = false;
-                StartListeningAudio();
+                if (!g_music_playing) { StartListeningAudio(); }
             }
         }
 
         if (bits & MAIN_EVENT_TOGGLE_CHAT) {
+            if (g_music_playing) { g_music_playing = false; audio_service_.EnableWakeWordDetection(true); }
             HandleToggleChatEvent();
         }
 
@@ -275,8 +276,8 @@ void Application::Run() {
                 }
             }
         }
+            if ((bits & MAIN_EVENT_WAKE_WORD_DETECTED) && !g_music_playing)
 
-        if (bits & MAIN_EVENT_WAKE_WORD_DETECTED) {
             HandleWakeWordDetectedEvent();
         }
 
