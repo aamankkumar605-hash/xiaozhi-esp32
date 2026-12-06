@@ -6,6 +6,7 @@
 #include "cjson_utils.h"
 #include "display.h"
 #include "mcp_server.h"
+extern bool g_music_playing;
 #include "mqtt_protocol.h"
 #include "settings.h"
 #include "system_info.h"
