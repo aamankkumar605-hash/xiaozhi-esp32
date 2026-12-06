@@ -19,7 +19,7 @@
 #include "web_search_format.h"
 
 #define TAG "MCP"
-
+bool g_music_playing = false;
 namespace {
 
 constexpr char kTavilyToolName[] = "self.tavily.web_search";
