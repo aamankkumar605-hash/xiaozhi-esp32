@@ -14,6 +14,7 @@
 #include "lvgl_image.h"
 #include "lvgl_theme.h"
 #include "mcp_server.h"
+#include "notify/notify_player.h"
 #include "settings.h"
 #include "web_search_format.h"
 
@@ -541,5 +542,34 @@ void McpServer::AddUserOnlyTools() {
                         Settings settings("assets", true);
                         settings.SetString("download_url", url);
                         return true;
+                            // Online Music Player (Ogg/Opus HTTP stream via built-in NotifyPlayer)
+    static NotifyPlayer music_player(Application::GetInstance().GetAudioService());
+    static uint32_t music_playback_id = 1000;
+
+    AddTool("self.music.play_url",
+            "Play an online Ogg/Opus audio stream URL on the device speaker. "
+            "Use this to play songs or bhajans after getting a stream URL.",
+            PropertyList({Property("url", kPropertyTypeString),
+                          Property("title", kPropertyTypeString)}),
+            [](const PropertyList& properties) -> ReturnValue {
+                auto url = properties["url"].value<std::string>();
+                auto title = properties["title"].value<std::string>();
+                music_player.Stop();
+                uint32_t id = ++music_playback_id;
+                bool ok = music_player.Start(url, {}, id, nullptr, nullptr);
+                if (!ok) {
+                    return std::string("Failed to start music playback");
+                }
+                return std::string("Now playing: ") + title;
+            });
+
+    AddTool("self.music.stop",
+            "Stop currently playing music on the device speaker.",
+            PropertyList(),
+            [](const PropertyList&) -> ReturnValue {
+                music_player.Stop();
+                return std::string("Music stopped");
+            });
+                        
                     });
 }
