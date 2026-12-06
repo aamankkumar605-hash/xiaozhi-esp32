@@ -312,7 +312,7 @@ void Application::Run() {
         ShowStartupWakeWordHint();
     }
 }
-
+}
 void Application::HandleNetworkConnectedEvent() {
     ESP_LOGI(TAG, "Network connected");
     auto state = GetDeviceState();
