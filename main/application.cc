@@ -275,8 +275,8 @@ void Application::Run() {
                     break;
                 }
             }
-        }
-            if ((bits & MAIN_EVENT_WAKE_WORD_DETECTED) && !g_music_playing)
+        
+            if ((bits & MAIN_EVENT_WAKE_WORD_DETECTED) && !g_music_playing){
 
             HandleWakeWordDetectedEvent();
         }
