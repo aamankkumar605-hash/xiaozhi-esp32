@@ -492,9 +492,8 @@ void McpServer::AddUserOnlyTools() {
                         settings.SetString("download_url", url);
                         return true;
                     });
-    // Online Music Player with Hard Mic Lock
-    static auto& audio_svc = Application::GetInstance().GetAudioService();
-    static NotifyPlayer music_player(audio_svc);
+    // Online Music Player with Hard Mic Lock (Lazy-initialized so boot audio works normally)
+    static NotifyPlayer* music_player = nullptr;
     static uint32_t music_playback_id = 1000;
 
     McpServer::GetInstance().AddTool(
@@ -503,18 +502,22 @@ void McpServer::AddUserOnlyTools() {
         PropertyList({Property("url", kPropertyTypeString),
                       Property("title", kPropertyTypeString)}),
         [](const PropertyList& properties) -> ReturnValue {
+            auto& audio_svc = Application::GetInstance().GetAudioService();
+            if (!music_player) {
+                music_player = new NotifyPlayer(audio_svc);
+            }
             auto url = properties["url"].value<std::string>();
             auto title = properties["title"].value<std::string>();
-            music_player.Stop();
+            music_player->Stop();
             g_music_playing = true;
             audio_svc.EnableVoiceProcessing(false);
             audio_svc.EnableWakeWordDetection(false);
             uint32_t id = ++music_playback_id;
-            bool ok = music_player.Start(
+            bool ok = music_player->Start(
                 url, {}, id, nullptr,
                 [](uint32_t, bool) {
                     g_music_playing = false;
-                    audio_svc.EnableWakeWordDetection(true);
+                    Application::GetInstance().GetAudioService().EnableWakeWordDetection(true);
                 });
             if (!ok) {
                 g_music_playing = false;
@@ -529,11 +532,11 @@ void McpServer::AddUserOnlyTools() {
         "Stop currently playing music on the device speaker.",
         PropertyList(),
         [](const PropertyList&) -> ReturnValue {
+            if (music_player) {
+                music_player->Stop();
+            }
             g_music_playing = false;
-            music_player.Stop();
-            audio_svc.EnableWakeWordDetection(true);
+            Application::GetInstance().GetAudioService().EnableWakeWordDetection(true);
             return std::string("Music stopped");
         });
 }
-
-    
