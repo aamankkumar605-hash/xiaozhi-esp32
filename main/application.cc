@@ -247,7 +247,7 @@ void Application::Run() {
             }
         }
 
-                if (bits & MAIN_EVENT_TOGGLE_CHAT) {
+        if (bits & MAIN_EVENT_TOGGLE_CHAT) {
             if (g_music_playing) {
                 StopOnlineMusic();
             }
@@ -258,7 +258,32 @@ void Application::Run() {
             if (g_music_playing) {
                 StopOnlineMusic();
             }
-                if (bits & MAIN_EVENT_VAD_CHANGE) {
+            HandleStartListeningEvent();
+        }
+
+        if (bits & MAIN_EVENT_STOP_LISTENING) {
+            HandleStopListeningEvent();
+        }
+
+        if ((bits & MAIN_EVENT_PROTOCOL_PENDING) && protocol_) {
+            protocol_->ProcessPending();
+        }
+
+        if (bits & MAIN_EVENT_SEND_AUDIO) {
+            while (auto packet = audio_service_.PopPacketFromSendQueue()) {
+                if (!g_music_playing && protocol_ && !protocol_->SendAudio(std::move(packet))) {
+                    while (audio_service_.PopPacketFromSendQueue())
+                        ;
+                    break;
+                }
+            }
+        }
+
+        if ((bits & MAIN_EVENT_WAKE_WORD_DETECTED) && !g_music_playing) {
+            HandleWakeWordDetectedEvent();
+        }
+
+        if (bits & MAIN_EVENT_VAD_CHANGE) {
             if (!g_music_playing && GetDeviceState() == kDeviceStateListening) {
                 auto led = Board::GetInstance().GetLed();
                 led->OnStateChanged();
@@ -294,32 +319,6 @@ void Application::Run() {
 
 void Application::HandleNetworkConnectedEvent() {
 
-            auto tasks = std::move(main_tasks_);
-            lock.unlock();
-            for (auto& task : tasks) {
-                task();
-            }
-        }
-
-        if (bits & MAIN_EVENT_CLOCK_TICK) {
-            clock_ticks_++;
-            auto display = Board::GetInstance().GetDisplay();
-            display->UpdateStatusBar();
-
-            // Print debug info every 10 seconds
-            if (clock_ticks_ % 10 == 0) {
-                SystemInfo::PrintHeapStats();
-                // SystemInfo::PrintTaskList();
-                // SystemInfo::PrintTaskCpuUsage(pdMS_TO_TICKS(1000));
-            }
-        }
-        if (bits & MAIN_EVENT_STARTUP_HINT_TIMEOUT) {
-            HideStartupWakeWordHint();
-        }
-        ShowStartupWakeWordHint();
-    }
-}
-}
 void Application::HandleNetworkConnectedEvent() {
     ESP_LOGI(TAG, "Network connected");
     auto state = GetDeviceState();
