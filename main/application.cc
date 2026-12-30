@@ -317,7 +317,6 @@ void Application::Run() {
     }
 }
 
-void Application::HandleNetworkConnectedEvent() {
 
 void Application::HandleNetworkConnectedEvent() {
     ESP_LOGI(TAG, "Network connected");
