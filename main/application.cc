@@ -248,12 +248,17 @@ void Application::Run() {
             }
         }
 
-        if (bits & MAIN_EVENT_TOGGLE_CHAT) {
-            if (g_music_playing) { g_music_playing = false; audio_service_.EnableWakeWordDetection(true); }
+                if (bits & MAIN_EVENT_TOGGLE_CHAT) {
+            if (g_music_playing) {
+                StopOnlineMusic();
+            }
             HandleToggleChatEvent();
         }
 
         if (bits & MAIN_EVENT_START_LISTENING) {
+            if (g_music_playing) {
+                StopOnlineMusic();
+            }
             HandleStartListeningEvent();
         }
 
@@ -267,20 +272,25 @@ void Application::Run() {
 
         if (bits & MAIN_EVENT_SEND_AUDIO) {
             while (auto packet = audio_service_.PopPacketFromSendQueue()) {
-                if (protocol_ && !protocol_->SendAudio(std::move(packet))) {
-                    // Drop the remaining packets. Leaving them in the queue would
-                    // stall the Opus codec task (it waits for queue space), which in
-                    // turn deadlocks the whole audio input pipeline, as no new
-                    // MAIN_EVENT_SEND_AUDIO event would ever be triggered again.
+                if (!g_music_playing && protocol_ && !protocol_->SendAudio(std::move(packet))) {
                     while (audio_service_.PopPacketFromSendQueue())
                         ;
                     break;
                 }
             }
-                if ((bits & MAIN_EVENT_WAKE_WORD_DETECTED) && !g_music_playing) {
+        }
+
+        if ((bits & MAIN_EVENT_WAKE_WORD_DETECTED) && !g_music_playing) {
             HandleWakeWordDetectedEvent();
-                }
+        }
+
         if (bits & MAIN_EVENT_VAD_CHANGE) {
+            if (!g_music_playing && GetDeviceState() == kDeviceStateListening) {
+                auto led = Board::GetInstance().GetLed();
+                led->OnStateChanged();
+            }
+        }
+
             if (GetDeviceState() == kDeviceStateListening) {
                 auto led = Board::GetInstance().GetLed();
                 led->OnStateChanged();
