@@ -1,6 +1,6 @@
-#include "wifi_board.h"
-#include "codecs/no_audio_codec.h"
-#include "system_reset.h"
+#include <esp_lcd_panel_ops.h>
+#include <esp_lcd_panel_vendor.h>
+#include <esp_lcd_panel_sh1106.h>
 #include "application.h"
 #include "button.h"
 #include "config.h"
