@@ -13,7 +13,7 @@
 
 namespace {
 constexpr int kHttpTimeoutMs = 30000;
-constexpr size_t kHttpReadBufferSize = 4096;
+constexpr size_t kHttpReadBufferSize = 1024;
 constexpr uint32_t kNotifyTaskStackSize = 8192;
 constexpr UBaseType_t kNotifyTaskPriority = 2;
 const char* TAG = "NotifyPlayer";
