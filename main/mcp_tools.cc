@@ -492,8 +492,7 @@ void McpServer::AddUserOnlyTools() {
                         settings.SetString("download_url", url);
                         return true;
                     });
-    // Online Music Player with Hard Mic Lock (Lazy-initialized so boot audio works normally)
-    static NotifyPlayer* music_player = nullptr;
+        // Online Music Player with Hard Mic Lock
     static uint32_t music_playback_id = 1000;
 
     McpServer::GetInstance().AddTool(
@@ -517,10 +516,13 @@ void McpServer::AddUserOnlyTools() {
                 url, {}, id, nullptr,
                 [](uint32_t, bool) {
                     g_music_playing = false;
-                    Application::GetInstance().GetAudioService().EnableWakeWordDetection(true);
+                    auto& svc = Application::GetInstance().GetAudioService();
+                    svc.EnableVoiceProcessing(true);
+                    svc.EnableWakeWordDetection(true);
                 });
             if (!ok) {
                 g_music_playing = false;
+                audio_svc.EnableVoiceProcessing(true);
                 audio_svc.EnableWakeWordDetection(true);
                 return std::string("Failed to start music playback");
             }
@@ -532,11 +534,7 @@ void McpServer::AddUserOnlyTools() {
         "Stop currently playing music on the device speaker.",
         PropertyList(),
         [](const PropertyList&) -> ReturnValue {
-            if (music_player) {
-                music_player->Stop();
-            }
-            g_music_playing = false;
-            Application::GetInstance().GetAudioService().EnableWakeWordDetection(true);
+            StopOnlineMusic();
             return std::string("Music stopped");
         });
 }
