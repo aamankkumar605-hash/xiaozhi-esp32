@@ -40,17 +40,14 @@
 #define DISPLAY_SCL_PIN GPIO_NUM_15
 #define DISPLAY_WIDTH   128
 
-#if CONFIG_OLED_SSD1306_128X32
-#define DISPLAY_HEIGHT  32
-#elif CONFIG_OLED_SSD1306_128X64 || CONFIG_OLED_SH1106_128X64
-#define DISPLAY_HEIGHT  64
-#else
-#error "OLED display type is not selected"
-#endif
+
 
 #define DISPLAY_MIRROR_X true
 #define DISPLAY_MIRROR_Y true
-
+#define DISPLAY_SDA_PIN GPIO_NUM_4
+#define DISPLAY_SCL_PIN GPIO_NUM_15
+#define DISPLAY_WIDTH   128
+#define DISPLAY_HEIGHT  64
 
 // A MCP Test: Control a lamp
 #define LAMP_GPIO GPIO_NUM_18
