@@ -7,6 +7,8 @@
 #include "display.h"
 #include "mcp_server.h"
 extern bool g_music_playing;
+extern bool g_music_playing;
+extern void StopOnlineMusic();
 #include "mqtt_protocol.h"
 #include "settings.h"
 #include "system_info.h"
