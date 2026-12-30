@@ -20,6 +20,19 @@
 
 #define TAG "MCP"
 bool g_music_playing = false;
+bool g_music_playing = false;
+static NotifyPlayer* music_player = nullptr;
+
+void StopOnlineMusic() {
+    if (music_player) {
+        music_player->Stop();
+    }
+    g_music_playing = false;
+    auto& audio_svc = Application::GetInstance().GetAudioService();
+    audio_svc.EnableVoiceProcessing(true);
+    audio_svc.EnableWakeWordDetection(true);
+}
+
 namespace {
 
 constexpr char kTavilyToolName[] = "self.tavily.web_search";
