@@ -20,7 +20,6 @@
 
 #define TAG "MCP"
 bool g_music_playing = false;
-bool g_music_playing = false;
 static NotifyPlayer* music_player = nullptr;
 
 void StopOnlineMusic() {
